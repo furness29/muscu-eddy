@@ -1,4 +1,4 @@
-const CACHE = "muscu-v6";
+const CACHE = "muscu-v6-design";
 const ASSETS = ["./index.html", "./manifest.json", "./styles.css", "./app.js"];
 const scope = self.registration.scope;
 const assetUrls = new Set(ASSETS.map((path) => new URL(path, scope).href));

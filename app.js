@@ -101,18 +101,20 @@ function render() {
   $("main").innerHTML = `
     <article class="exercise-card">
       <header class="exercise-heading">
-        <p class="eyebrow">Exercice ${i + 1} sur ${group.length}</p>
-        <h2 tabindex="-1">${esc(x[0])}</h2>
-        ${x[4] ? `<p class="exercise-note">${esc(x[4])}</p>` : ""}
+        <div class="exercise-title">
+          <p class="eyebrow">Exercice ${i + 1} sur ${group.length}</p>
+          <h2 tabindex="-1">${esc(x[0])}</h2>
+          ${x[4] ? `<p class="exercise-note">${esc(x[4])}</p>` : ""}
+        </div>
+        <div class="hero">${exerciseArt(x[0])}</div>
       </header>
       <div class="exercise-summary">
-        <div class="hero">${exerciseArt(x[0])}</div>
-        <div><small>Séance précédente</small><p class="performance">${
+        <small>Séance précédente</small>
+        <p class="performance">${
           previous
             ? `${esc(previous.kg)} kg × ${esc(previous.reps)}`
             : "Aucune série"
         }</p>
-          ${previous ? "<small>Charge × répétitions</small>" : ""}</div>
       </div>
       <div class="workout">
         <div class="section-heading"><h3>Mes séries</h3><span data-series-count>${today.length} / ${x[2]}</span></div>
@@ -308,7 +310,7 @@ async function restore(e) {
     e.value = "";
   }
 }
-const colors = ["#aff371", "#74e0d1", "#cab4ff"],
+const colors = ["#ffac72", "#5eead4", "#c5adff"],
   names = ["Pectoraux / Triceps", "Dos / Biceps", "Épaules / Jambes"];
 let page = "training",
   month = new Date(),
@@ -390,6 +392,7 @@ function view(destination) {
     button.setAttribute("aria-pressed", String(index === g()));
   }
   document.body.style.setProperty("--accent", colors[g()]);
+  document.body.dataset.program = "abc"[g()];
   $("training").hidden = page !== "training";
   $("choices").hidden = page !== "training";
   $("panel").hidden = page === "training";
@@ -403,8 +406,9 @@ window.addEventListener("popstate", () => {
 $("choices").innerHTML = names
   .map(
     (name, i) => `
-  <button style="--program:${colors[i]}" onclick="openExercise(${i},0)">
-    <strong>Séance ${"ABC"[i]}</strong><span>${name.replace(" / ", " · ")}</span>
+  <button aria-label="Séance ${"ABC"[i]} · ${name}" onclick="openExercise(${i},0)">
+    <span class="program-letter" aria-hidden="true">${"ABC"[i]}</span>
+    <strong>${name.replace(" / ", " · ")}</strong>
   </button>`,
   )
   .join("");
@@ -714,7 +718,7 @@ function exerciseArt(name) {
               ? "arms"
               : "chest";
   let c = "var(--accent)";
-  return `<svg viewBox="0 0 320 155" role="img" aria-label="Schéma stylisé du groupe musculaire"><defs><linearGradient id="metal"><stop stop-color="#a9b5c5"/><stop offset="1" stop-color="#344154"/></linearGradient></defs><g transform="translate(160 4)" fill="url(#metal)" stroke="#101827" stroke-width="2"><ellipse cy="16" rx="12" ry="14"/><path d="M-8 29 L-28 35 -42 48 -54 88 -47 94 -32 66 -25 53 -19 83 -23 105 -17 143 -5 143 0 108 5 143 17 143 23 105 19 83 25 53 32 66 47 94 54 88 42 48 28 35 8 29Z"/>${[-1, 1].map((k) => `<g transform="scale(${k} 1)"><path fill="${zone === "chest" ? c : "#66758a"}" d="M2 36 Q19 31 25 43 L19 57 2 54Z"/><path fill="${zone === "shoulders" ? c : "#66758a"}" d="M26 35 Q40 38 41 50 L31 57 23 46Z"/><path fill="${zone === "arms" ? c : "#66758a"}" d="M34 57 L42 52 49 75 40 79Z"/><path fill="${zone === "core" ? c : "#66758a"}" d="M2 59 L15 59 12 82 2 85Z"/><path fill="${zone === "legs" ? c : "#66758a"}" d="M3 91 L19 87 18 111 10 135 5 112Z"/></g>`).join("")}</g></svg><span>ZONE MUSCULAIRE · ${zone === "chest" ? "PECTORAUX" : zone === "legs" ? "JAMBES" : zone === "core" ? "ABDOMINAUX" : zone === "shoulders" ? "ÉPAULES" : "BRAS / DOS"}</span>`;
+  return `<svg viewBox="90 0 140 155" role="img" aria-label="Schéma stylisé du groupe musculaire"><defs><linearGradient id="metal"><stop stop-color="#a9b5c5"/><stop offset="1" stop-color="#344154"/></linearGradient></defs><g transform="translate(160 4)" fill="url(#metal)" stroke="#101827" stroke-width="2"><ellipse cy="16" rx="12" ry="14"/><path d="M-8 29 L-28 35 -42 48 -54 88 -47 94 -32 66 -25 53 -19 83 -23 105 -17 143 -5 143 0 108 5 143 17 143 23 105 19 83 25 53 32 66 47 94 54 88 42 48 28 35 8 29Z"/>${[-1, 1].map((k) => `<g transform="scale(${k} 1)"><path fill="${zone === "chest" ? c : "#66758a"}" d="M2 36 Q19 31 25 43 L19 57 2 54Z"/><path fill="${zone === "shoulders" ? c : "#66758a"}" d="M26 35 Q40 38 41 50 L31 57 23 46Z"/><path fill="${zone === "arms" ? c : "#66758a"}" d="M34 57 L42 52 49 75 40 79Z"/><path fill="${zone === "core" ? c : "#66758a"}" d="M2 59 L15 59 12 82 2 85Z"/><path fill="${zone === "legs" ? c : "#66758a"}" d="M3 91 L19 87 18 111 10 135 5 112Z"/></g>`).join("")}</g></svg><span>ZONE MUSCULAIRE · ${zone === "chest" ? "PECTORAUX" : zone === "legs" ? "JAMBES" : zone === "core" ? "ABDOMINAUX" : zone === "shoulders" ? "ÉPAULES" : "BRAS / DOS"}</span>`;
 }
 const restScreen = $("restScreen");
 let restEntry = null;
