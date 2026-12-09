@@ -1,1 +1,9 @@
-{"name":"Muscu Eddy","short_name":"Muscu","start_url":"./","display":"standalone","background_color":"#101827","theme_color":"#101827"}
+{
+  "name": "Muscu Eddy",
+  "short_name": "Muscu",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101410",
+  "theme_color": "#101410",
+  "lang": "fr"
+}
