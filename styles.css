@@ -684,6 +684,91 @@ body.rest-open {
   min-height: 55px;
   margin-bottom: 10px;
 }
+.rest-header {
+  width: min(100%, 480px);
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  touch-action: none;
+  user-select: none;
+}
+.rest-header h2 { grid-column: 2; }
+#restToggle {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-color: #ffffff60;
+  background: #202039dd;
+  font-size: 1.65rem;
+  line-height: 1;
+}
+#restClock, #restTrack, #restInfo, .rest-series { touch-action: none; }
+#restScreen.compact {
+  --rest-safe-top: env(safe-area-inset-top, 0px);
+  --rest-safe-right: env(safe-area-inset-right, 0px);
+  --rest-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --rest-safe-left: env(safe-area-inset-left, 0px);
+  inset: auto;
+  z-index: 1000;
+  width: min(205px, calc(100vw - 20px));
+  height: auto;
+  max-height: calc(100dvh - 20px);
+  border: 1px solid #ffffff50;
+  border-radius: 20px;
+  box-shadow: 0 12px 35px #0009;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+#restScreen.compact .rest-layout {
+  min-height: 0;
+  padding: 8px 10px 10px;
+  gap: 8px;
+}
+#restScreen.compact .rest-header {
+  grid-template-columns: minmax(0, 1fr) 44px;
+  cursor: grab;
+}
+#restScreen.compact .rest-header h2 {
+  grid-column: 1;
+  text-align: left;
+  font-size: .92rem;
+  letter-spacing: -.02em;
+}
+#restScreen.compact #restToggle { font-size: 1.35rem; }
+#restScreen.compact .rest-display {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 7px;
+}
+#restScreen.compact #restClock { font-size: 2.45rem; }
+#restScreen.compact .rest-series {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  min-width: 33px;
+  padding: 4px 5px;
+  border: 1px solid #ffffff50;
+  border-radius: 10px;
+}
+#restScreen.compact #restSeriesCount { font-size: 1.3rem; }
+#restScreen.compact #restTrack {
+  grid-column: 1 / -1;
+  height: 4px;
+  margin: 1px 0;
+}
+#restScreen.compact #restInfo,
+#restScreen.compact .rest-adjust,
+#restScreen.compact #restUndo { display: none; }
+#restScreen.compact #restSkip {
+  min-height: 44px;
+  margin: 0;
+  padding: 6px;
+  font-size: .8rem;
+}
 @media (max-width: 379px) {
   .stepper div {
     grid-template-columns: 44px minmax(0, 1fr) 44px;

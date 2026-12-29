@@ -70,7 +70,10 @@
     </div>
     <dialog id="restScreen" aria-labelledby="restStatus">
       <div class="rest-layout">
-        <h2 id="restStatus" role="status">Temps de repos</h2>
+        <div class="rest-header" id="restHeader">
+          <h2 id="restStatus" role="status">Temps de repos</h2>
+          <button id="restToggle" type="button" aria-label="Réduire le chronomètre" title="Réduire le chronomètre">−</button>
+        </div>
         <div class="rest-display">
           <div id="restClock" role="timer" aria-label="Temps restant">
             01:30

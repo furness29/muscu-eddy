@@ -726,6 +726,9 @@ let restDuration = 0;
 let restLock = null;
 let restGeneration = 0;
 let pendingWakeLock = false;
+let restCompact = false;
+let restPosition = null;
+let restGesture = null;
 
 async function keepRestAwake() {
   if (
@@ -768,6 +771,65 @@ function releaseRestLock() {
   lock.release().catch(() => {});
 }
 
+function restBounds() {
+  const viewport = window.visualViewport;
+  const left = viewport?.offsetLeft || 0;
+  const top = viewport?.offsetTop || 0;
+  const width = viewport?.width || window.innerWidth;
+  const height = viewport?.height || window.innerHeight;
+  const style = getComputedStyle(restScreen);
+  const safe = (side) => Number.parseFloat(style.getPropertyValue("--rest-safe-" + side)) || 0;
+  return {
+    left: left + Math.max(10, safe("left")),
+    top: top + Math.max(10, safe("top")),
+    right: left + width - Math.max(10, safe("right")),
+    bottom: top + height - Math.max(10, safe("bottom")),
+  };
+}
+
+function placeRest(x, y) {
+  if (!restCompact || !restScreen.open) return;
+  const bounds = restBounds();
+  const rect = restScreen.getBoundingClientRect();
+  const maxX = Math.max(bounds.left, bounds.right - rect.width);
+  const maxY = Math.max(bounds.top, bounds.bottom - rect.height);
+  const left = Math.min(maxX, Math.max(bounds.left, x ?? maxX));
+  const top = Math.min(maxY, Math.max(bounds.top, y ?? maxY));
+  restPosition = { x: left, y: top };
+  restScreen.style.left = left + "px";
+  restScreen.style.top = top + "px";
+}
+
+function openRestView() {
+  restScreen.classList.toggle("compact", restCompact);
+  document.body.classList.toggle("rest-open", !restCompact);
+  const toggle = $("restToggle");
+  const label = restCompact ? "Agrandir le chronomètre" : "Réduire le chronomètre";
+  toggle.textContent = restCompact ? "⤢" : "−";
+  toggle.setAttribute("aria-label", label);
+  toggle.title = label;
+  if (restCompact) {
+    if (!restScreen.open) restScreen.show();
+    placeRest(restPosition?.x, restPosition?.y);
+  } else {
+    restScreen.style.removeProperty("left");
+    restScreen.style.removeProperty("top");
+    if (!restScreen.open) restScreen.showModal();
+  }
+}
+
+function toggleRestView(point) {
+  if (!restScreen.open) return;
+  restScreen.close();
+  restCompact = !restCompact;
+  openRestView();
+  if (restCompact && point) {
+    const rect = restScreen.getBoundingClientRect();
+    placeRest(point.x - rect.width / 2, point.y - 22);
+  }
+  $("restToggle").focus({ preventScroll: true });
+}
+
 function startRest(seconds, name, entry) {
   restEntry = entry;
   restGeneration++;
@@ -775,9 +837,8 @@ function startRest(seconds, name, entry) {
   end = Date.now() + restDuration;
   $("restInfo").textContent = name;
   $("restSeriesCount").textContent = String(todayLogs(name, entry.group).length);
-  document.body.classList.add("rest-open");
-  restScreen.showModal();
-  $("restSkip").focus({ preventScroll: true });
+  openRestView();
+  if (!restCompact) $("restSkip").focus({ preventScroll: true });
   updateRest();
   keepRestAwake();
 }
@@ -832,6 +893,34 @@ function updateRest() {
   $("restLess").disabled = finished;
   if (finished) releaseRestLock();
 }
+
+$("restToggle").addEventListener("click", () => toggleRestView());
+restScreen.addEventListener("pointerdown", (event) => {
+  if (!event.isPrimary || event.button !== 0 || event.target.closest("button")) return;
+  const rect = restScreen.getBoundingClientRect();
+  restGesture = { id: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top };
+  restScreen.setPointerCapture(event.pointerId);
+});
+restScreen.addEventListener("pointermove", (event) => {
+  if (!restGesture || event.pointerId !== restGesture.id || !restCompact) return;
+  placeRest(restGesture.left + event.clientX - restGesture.x,
+    restGesture.top + event.clientY - restGesture.y);
+});
+restScreen.addEventListener("pointerup", (event) => {
+  if (!restGesture || event.pointerId !== restGesture.id) return;
+  const gesture = restGesture;
+  restGesture = null;
+  if (!restCompact && event.clientY - gesture.y > 55 &&
+      Math.abs(event.clientX - gesture.x) < (event.clientY - gesture.y) * 1.6) {
+    toggleRestView({ x: event.clientX, y: event.clientY });
+  }
+});
+restScreen.addEventListener("pointercancel", () => { restGesture = null; });
+restScreen.addEventListener("lostpointercapture", () => { restGesture = null; });
+const fitRest = () => placeRest(restPosition?.x, restPosition?.y);
+window.addEventListener("resize", fitRest);
+window.visualViewport?.addEventListener("resize", fitRest);
+window.visualViewport?.addEventListener("scroll", fitRest);
 
 $("restSkip").addEventListener("click", closeRest);
 $("restLess").addEventListener("click", () => adjustRest(-15));
