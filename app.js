@@ -189,7 +189,7 @@ function log(i) {
   s.logs.push(entry);
   save();
   render();
-  if ((x[5] ?? 90) > 0) startRest(x[5] ?? 90, x[0], entry);
+  if ((x[5] ?? 90) > 0) startRest(x[5] ?? 90, x[0], entry, x[2]);
 }
 function todayLogs(name, group) {
   return s.logs.filter(
@@ -768,12 +768,13 @@ function releaseRestLock() {
   lock.release().catch(() => {});
 }
 
-function startRest(seconds, name, entry) {
+function startRest(seconds, name, entry, plannedSets) {
   restEntry = entry;
   restGeneration++;
   restDuration = seconds * 1000;
   end = Date.now() + restDuration;
   $("restInfo").textContent = name;
+  $("restSeriesCount").textContent = `${todayLogs(name, entry.group).length} / ${plannedSets}`;
   document.body.classList.add("rest-open");
   restScreen.showModal();
   $("restSkip").focus({ preventScroll: true });
